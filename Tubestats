@@ -1,0 +1,86 @@
+mport json
+
+# Initial data
+data = [
+    {
+        "video_title": "Python for Beginners – Full Course [Programming Tutorial]",
+        "URL": "https://youtu.be/eWRfhZUzrAc",
+        "views": "4,385,309",
+        "Likes": "81k",
+        "comments": "1,866",
+    },
+    {
+        "video_title": "Learn Coding & Get a Job (in 2026) 🔥",
+        "URL": "https://youtu.be/0HyIda5eub8",
+        "views": "4,671,150",
+        "Likes": "182K",
+        "comments": "6,894",
+    },
+    {
+        "video_title": "IIT Kanpur : Tech Talk & 5 Powerful Lessons that helped me in Life",
+        "URL": "https://youtu.be/w9319SXPOmg",
+        "views": "111,007",
+        "Likes": "3.5k",
+        "comments": "192",
+    }
+]
+
+# Save function
+def save_data(video, filename):
+    try:
+        with open(filename, "r") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        data = []
+
+    data.append(video)
+
+    with open(filename, "w") as f:
+        json.dump(data, f, indent=4)
+
+# Read function
+def read_data(filename):
+    try:
+        with open(filename, "r") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+# --- Input Section ---
+title = input("Enter title: ")
+
+try:
+    views = int(input("Enter views: ").replace(",", ""))
+except ValueError:
+    print("Invalid input, using 0")
+    views = 0
+
+video = {
+    "video_title": title,
+    "views": views
+}
+
+save_data(video, "data.json")
+
+# --- Processing Section ---
+all_videos = read_data("data.json")
+
+for v in all_videos:
+    print(v)
+
+if len(all_videos) > 0:
+    total = 0
+    for v in all_videos:
+        # Convert views safely to int
+        views_val = int(str(v["views"]).replace(",", ""))
+        total += views_val
+        v["views"] = views_val   # normalize data
+
+    avg = total / len(all_videos)
+    print("Average views:", avg)
+
+    max_video = max(all_videos, key=lambda x: x["views"])
+    min_video = min(all_videos, key=lambda x: x["views"])
+    
+    print("Top video:", max_video.get("video_title", "Unknown"))
+    print("Lowest video:", min_video.get("video_title", "Unknown"))
